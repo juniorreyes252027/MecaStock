@@ -19,9 +19,9 @@ void mostrar_alertas(void)
     int total = 0;
     while (sqlite3_step(consulta) == SQLITE_ROW) {
         if (total == 0) {
-            printf("\n%-10s %-28s %-16s %6s %6s %9s  %-12s\n",
+            printf("\n%-10s %-28s %-18s %6s %6s %9s  %-12s\n",
                    "CODIGO", "NOMBRE", "CATEGORIA", "CANT.", "MIN.", "FALTANTE", "UBICACION");
-            for (int i = 0; i < 96; i++) {
+            for (int i = 0; i < 98; i++) {
                 putchar('-');
             }
             putchar('\n');
@@ -29,7 +29,7 @@ void mostrar_alertas(void)
 
         int cantidad = sqlite3_column_int(consulta, 3);
         int minimo = sqlite3_column_int(consulta, 4);
-        printf("%-10.10s %-28.28s %-16.16s %6d %6d %9d  %-12.12s\n",
+        printf("%-10.10s %-28.28s %-18.18s %6d %6d %9d  %-12.12s\n",
                sqlite3_column_text(consulta, 0), sqlite3_column_text(consulta, 1),
                sqlite3_column_text(consulta, 2), cantidad, minimo, minimo - cantidad,
                sqlite3_column_text(consulta, 5));

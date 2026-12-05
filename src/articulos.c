@@ -180,9 +180,9 @@ Articulo *articulo_cargar_todos(int *total)
 
 void articulo_imprimir_encabezado(void)
 {
-    printf("\n%-10s %-28s %-16s %6s %6s %-12s %10s  %-13s\n",
+    printf("\n%-10s %-28s %-18s %6s %6s %-12s %10s  %-13s\n",
            "CODIGO", "NOMBRE", "CATEGORIA", "CANT.", "MIN.", "UBICACION", "PRECIO", "ESTADO");
-    for (int i = 0; i < 108; i++) {
+    for (int i = 0; i < 110; i++) {
         putchar('-');
     }
     putchar('\n');
@@ -190,7 +190,7 @@ void articulo_imprimir_encabezado(void)
 
 void articulo_imprimir(const Articulo *a)
 {
-    printf("%-10.10s %-28.28s %-16.16s %6d %6d %-12.12s %10.2f  %-13s\n",
+    printf("%-10.10s %-28.28s %-18.18s %6d %6d %-12.12s %10.2f  %-13s\n",
            a->codigo, a->nombre, a->categoria, a->cantidad, a->minimo,
            a->ubicacion, a->precio, a->estado);
 }

@@ -5,6 +5,7 @@
 #include "busqueda.h"
 #include "clasificacion.h"
 #include "db.h"
+#include "ejemplo.h"
 #include "movimientos.h"
 #include "reportes.h"
 #include "utilidades.h"
@@ -23,6 +24,7 @@ static void mostrar_menu(void)
     printf(" 5. Alertas de existencias bajas\n");
     printf(" 6. Historial de movimientos\n");
     printf(" 7. Reportes\n");
+    printf(" 8. Cargar datos de ejemplo\n");
     printf(" 0. Salir\n");
 }
 
@@ -37,7 +39,7 @@ int main(void)
 
     do {
         mostrar_menu();
-        opcion = leer_entero("Opcion: ", 0, 7);
+        opcion = leer_entero("Opcion: ", 0, 8);
 
         switch (opcion) {
             case 1:
@@ -62,11 +64,11 @@ int main(void)
             case 7:
                 menu_reportes();
                 break;
-            case 0:
+            case 8:
+                cargar_datos_ejemplo();
+                pausar();
                 break;
             default:
-                printf("Modulo en construccion.\n");
-                pausar();
                 break;
         }
     } while (opcion != 0);
