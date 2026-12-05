@@ -1,0 +1,11 @@
+# Compilados
+build/
+mecastock
+mecastock.exe
+*.o
+
+# Base de datos local
+*.db
+
+# Editor
+.vscode/
