@@ -81,6 +81,57 @@ int articulo_buscar_codigo(const char *codigo, Articulo *salida)
     return encontrado;
 }
 
+int articulo_actualizar(const Articulo *a)
+{
+    /* La cantidad no se modifica aqui: solo cambia con entradas y salidas */
+    const char *sql =
+        "UPDATE articulos SET nombre = ?, categoria = ?, minimo = ?, "
+        "ubicacion = ?, precio = ?, estado = ? WHERE id = ?;";
+    sqlite3_stmt *consulta = NULL;
+
+    if (sqlite3_prepare_v2(db_conexion(), sql, -1, &consulta, NULL) != SQLITE_OK) {
+        db_error("actualizar articulo");
+        return 0;
+    }
+
+    sqlite3_bind_text(consulta, 1, a->nombre, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(consulta, 2, a->categoria, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 3, a->minimo);
+    sqlite3_bind_text(consulta, 4, a->ubicacion, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_double(consulta, 5, a->precio);
+    sqlite3_bind_text(consulta, 6, a->estado, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 7, a->id);
+
+    int resultado = sqlite3_step(consulta);
+    sqlite3_finalize(consulta);
+
+    if (resultado != SQLITE_DONE) {
+        db_error("actualizar articulo");
+        return 0;
+    }
+    return sqlite3_changes(db_conexion()) > 0;
+}
+
+int articulo_eliminar(int id)
+{
+    sqlite3_stmt *consulta = NULL;
+
+    if (sqlite3_prepare_v2(db_conexion(), "DELETE FROM articulos WHERE id = ?;", -1, &consulta, NULL) != SQLITE_OK) {
+        db_error("eliminar articulo");
+        return 0;
+    }
+    sqlite3_bind_int(consulta, 1, id);
+
+    int resultado = sqlite3_step(consulta);
+    sqlite3_finalize(consulta);
+
+    if (resultado != SQLITE_DONE) {
+        db_error("eliminar articulo");
+        return 0;
+    }
+    return sqlite3_changes(db_conexion()) > 0;
+}
+
 Articulo *articulo_cargar_todos(int *total)
 {
     sqlite3_stmt *consulta = NULL;
@@ -199,6 +250,91 @@ static void registrar_articulo(void)
     }
 }
 
+/* Pide un valor de texto; si el usuario solo presiona Enter, conserva el actual */
+static void actualizar_texto(const char *mensaje, char *destino, size_t tam)
+{
+    char buffer[128];
+
+    leer_texto(mensaje, buffer, sizeof buffer);
+    if (buffer[0] != '\0') {
+        snprintf(destino, tam, "%s", buffer);
+    }
+}
+
+static void modificar_articulo(void)
+{
+    char codigo[TAM_CODIGO];
+    char buffer[128];
+    Articulo a;
+
+    leer_texto_obligatorio("Codigo del articulo a modificar: ", codigo, sizeof codigo);
+    a_mayusculas(codigo);
+
+    int resultado = articulo_buscar_codigo(codigo, &a);
+    if (resultado == 0) {
+        printf("No existe un articulo con el codigo %s.\n", codigo);
+    }
+    if (resultado <= 0) {
+        return;
+    }
+
+    articulo_imprimir_encabezado();
+    articulo_imprimir(&a);
+    printf("\nPresione Enter sin escribir nada para conservar el valor actual.\n");
+    printf("(El codigo y la cantidad no se editan aqui; la cantidad cambia con entradas y salidas.)\n\n");
+
+    actualizar_texto("Nuevo nombre: ", a.nombre, sizeof a.nombre);
+    actualizar_texto("Nueva categoria: ", a.categoria, sizeof a.categoria);
+    actualizar_texto("Nueva ubicacion: ", a.ubicacion, sizeof a.ubicacion);
+
+    leer_texto("Nuevo nivel minimo: ", buffer, sizeof buffer);
+    if (buffer[0] != '\0' && !convertir_entero(buffer, 0, 1000000, &a.minimo)) {
+        printf("Valor invalido, se conserva el nivel minimo actual.\n");
+    }
+
+    leer_texto("Nuevo precio unitario: ", buffer, sizeof buffer);
+    if (buffer[0] != '\0' && !convertir_decimal(buffer, 0.0, 100000000.0, &a.precio)) {
+        printf("Valor invalido, se conserva el precio actual.\n");
+    }
+
+    if (confirmar("Cambiar el estado del articulo?")) {
+        elegir_estado(a.estado, sizeof a.estado);
+    }
+
+    if (articulo_actualizar(&a)) {
+        printf("\nArticulo %s actualizado correctamente.\n", a.codigo);
+    }
+}
+
+static void eliminar_articulo(void)
+{
+    char codigo[TAM_CODIGO];
+    Articulo a;
+
+    leer_texto_obligatorio("Codigo del articulo a eliminar: ", codigo, sizeof codigo);
+    a_mayusculas(codigo);
+
+    int resultado = articulo_buscar_codigo(codigo, &a);
+    if (resultado == 0) {
+        printf("No existe un articulo con el codigo %s.\n", codigo);
+    }
+    if (resultado <= 0) {
+        return;
+    }
+
+    articulo_imprimir_encabezado();
+    articulo_imprimir(&a);
+    printf("\nAtencion: tambien se eliminara el historial de movimientos de este articulo.\n");
+
+    if (!confirmar("Esta seguro de eliminarlo?")) {
+        printf("Operacion cancelada.\n");
+        return;
+    }
+    if (articulo_eliminar(a.id)) {
+        printf("Articulo %s eliminado.\n", a.codigo);
+    }
+}
+
 static void listar_articulos(void)
 {
     int total;
@@ -239,13 +375,17 @@ void menu_articulos(void)
         printf(" 1. Registrar articulo\n");
         printf(" 2. Listar articulos\n");
         printf(" 3. Consultar articulo por codigo\n");
+        printf(" 4. Modificar articulo\n");
+        printf(" 5. Eliminar articulo\n");
         printf(" 0. Volver\n");
-        opcion = leer_entero("Opcion: ", 0, 3);
+        opcion = leer_entero("Opcion: ", 0, 5);
 
         switch (opcion) {
             case 1: registrar_articulo(); break;
             case 2: listar_articulos();   break;
             case 3: consultar_articulo(); break;
+            case 4: modificar_articulo(); break;
+            case 5: eliminar_articulo();  break;
             default: break;
         }
         if (opcion != 0) {

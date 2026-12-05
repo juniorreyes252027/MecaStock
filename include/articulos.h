@@ -22,6 +22,8 @@ typedef struct {
 /* Acceso a datos */
 int  articulo_insertar(const Articulo *a);                    /* id nuevo, o -1 si falla */
 int  articulo_buscar_codigo(const char *codigo, Articulo *salida); /* 1 existe, 0 no existe, -1 error */
+int  articulo_actualizar(const Articulo *a);                  /* 1 si se actualizo, 0 si no */
+int  articulo_eliminar(int id);                               /* 1 si se elimino, 0 si no */
 Articulo *articulo_cargar_todos(int *total);                  /* arreglo dinamico: liberar con free() */
 
 /* Presentacion */
