@@ -1,5 +1,9 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include "db.h"
 #include "utilidades.h"
+
+#define ARCHIVO_DB "mecastock.db"
 
 static void mostrar_menu(void)
 {
@@ -19,6 +23,11 @@ static void mostrar_menu(void)
 int main(void)
 {
     int opcion;
+
+    if (!db_abrir(ARCHIVO_DB)) {
+        return 1;
+    }
+    atexit(db_cerrar);
 
     do {
         mostrar_menu();
