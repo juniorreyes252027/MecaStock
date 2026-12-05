@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "articulos.h"
+#include "busqueda.h"
 #include "db.h"
 #include "movimientos.h"
 #include "utilidades.h"
@@ -41,6 +42,9 @@ int main(void)
                 break;
             case 2:
                 menu_movimientos();
+                break;
+            case 3:
+                menu_busqueda();
                 break;
             case 6:
                 menu_historial();
