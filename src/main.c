@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "articulos.h"
 #include "db.h"
+#include "movimientos.h"
 #include "utilidades.h"
 
 #define ARCHIVO_DB "mecastock.db"
@@ -37,6 +38,12 @@ int main(void)
         switch (opcion) {
             case 1:
                 menu_articulos();
+                break;
+            case 2:
+                menu_movimientos();
+                break;
+            case 6:
+                menu_historial();
                 break;
             case 0:
                 break;

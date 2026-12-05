@@ -3,6 +3,7 @@
 #include <string.h>
 #include "articulos.h"
 #include "db.h"
+#include "movimientos.h"
 #include "utilidades.h"
 
 #define COLUMNAS "id, codigo, nombre, categoria, cantidad, minimo, ubicacion, precio, estado"
@@ -245,7 +246,11 @@ static void registrar_articulo(void)
     a.precio = leer_decimal("Precio unitario: ", 0.0, 100000000.0);
     elegir_estado(a.estado, sizeof a.estado);
 
-    if (articulo_insertar(&a) > 0) {
+    int id = articulo_insertar(&a);
+    if (id > 0) {
+        if (a.cantidad > 0) {
+            movimiento_registrar_inicial(id, a.cantidad);
+        }
         printf("\nArticulo %s registrado correctamente.\n", a.codigo);
     }
 }
