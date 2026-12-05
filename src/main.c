@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "articulos.h"
 #include "db.h"
 #include "utilidades.h"
 
@@ -33,9 +34,16 @@ int main(void)
         mostrar_menu();
         opcion = leer_entero("Opcion: ", 0, 7);
 
-        if (opcion != 0) {
-            printf("Modulo en construccion.\n");
-            pausar();
+        switch (opcion) {
+            case 1:
+                menu_articulos();
+                break;
+            case 0:
+                break;
+            default:
+                printf("Modulo en construccion.\n");
+                pausar();
+                break;
         }
     } while (opcion != 0);
 
