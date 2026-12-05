@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "alertas.h"
 #include "articulos.h"
 #include "busqueda.h"
 #include "clasificacion.h"
 #include "db.h"
 #include "movimientos.h"
+#include "reportes.h"
 #include "utilidades.h"
 
 #define ARCHIVO_DB "mecastock.db"
@@ -50,8 +52,15 @@ int main(void)
             case 4:
                 menu_clasificacion();
                 break;
+            case 5:
+                mostrar_alertas();
+                pausar();
+                break;
             case 6:
                 menu_historial();
+                break;
+            case 7:
+                menu_reportes();
                 break;
             case 0:
                 break;
