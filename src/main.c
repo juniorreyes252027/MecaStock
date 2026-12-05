@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "utilidades.h"
 
 static void mostrar_menu(void)
 {
@@ -13,22 +14,19 @@ static void mostrar_menu(void)
     printf(" 6. Historial de movimientos\n");
     printf(" 7. Reportes\n");
     printf(" 0. Salir\n");
-    printf("Opcion: ");
 }
 
 int main(void)
 {
-    int opcion = -1;
+    int opcion;
 
     do {
         mostrar_menu();
-        if (scanf("%d", &opcion) != 1) {
-            break; /* entrada no numerica o fin de archivo */
-        }
-        if (opcion >= 1 && opcion <= 7) {
+        opcion = leer_entero("Opcion: ", 0, 7);
+
+        if (opcion != 0) {
             printf("Modulo en construccion.\n");
-        } else if (opcion != 0) {
-            printf("Opcion invalida.\n");
+            pausar();
         }
     } while (opcion != 0);
 
